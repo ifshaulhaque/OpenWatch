@@ -13,14 +13,12 @@ class Home {
         CustomTextView countryCode;
         CustomTextView date;
 
-        uint32_t lastTickMs = 0;
-
         Home(Adafruit_GFX& gfx);
 
         void loop();
 
     private:
         Adafruit_GFX& display;
+        uint32_t lastTickMs = 0;
         void renderTimeDate(const tm& timeinfo);
-        void seedInitialTime(int year, int month, int day, int hour, int min, int sec);
 };

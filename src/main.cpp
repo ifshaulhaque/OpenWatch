@@ -5,6 +5,7 @@
 #include "./NavGraph/NavGraph.hpp"
 #include "./Ui/Home/Home.hpp"
 #include "./Ui/Settings/Settings.hpp"
+#include "./Utils/TimeUtils.hpp"
 
 constexpr int SCREEN_WIDTH = 128;
 constexpr int SCREEN_HEIGHT = 64;
@@ -17,6 +18,8 @@ constexpr int I2C_SCL = 5;
 
 constexpr int SELECT_BTN = 1;
 constexpr int BACK_BTN = 0;
+
+uint32_t lastTickMs = 0;
 
 const unsigned long DEBOUNCE_MS = 100;
 
@@ -34,14 +37,18 @@ NavGraph navGraph;
 Home *homeScreen = nullptr;
 Settings *settingsScreen = nullptr;
 
-void pageRefresh() {
-  if (navGraph.currentRoute == Route::Home) {
+void pageRefresh()
+{
+  if (navGraph.currentRoute == Route::Home)
+  {
     delete settingsScreen;
     settingsScreen = nullptr;
 
     delete homeScreen;
     homeScreen = new Home(display);
-  } else if (navGraph.currentRoute == Route::Settings) {
+  }
+  else if (navGraph.currentRoute == Route::Settings)
+  {
     delete homeScreen;
     homeScreen = nullptr;
 
@@ -77,19 +84,33 @@ void setup()
 
 void loop()
 {
-  unsigned long now = millis();
+  uint32_t now = millis();
+  if (now - lastTickMs >= 1000)
+  {
+    lastTickMs = now;
+
+    tm timeinfo;
+    if (getLocalTime(&timeinfo))
+    {
+      TimeUtils::getInstance().loop(timeinfo);
+    }
+  }
 
   // --- SELECT button (go to Settings) ---
   int selectBtnReading = digitalRead(SELECT_BTN);
-  if (selectBtnReading != selectBtnLastReading) {
+  if (selectBtnReading != selectBtnLastReading)
+  {
     lastSelectBtnDebounce = now;
   }
   selectBtnLastReading = selectBtnReading;
 
-  if ((now - lastSelectBtnDebounce) > DEBOUNCE_MS) {
-    if (selectBtnReading != selectBtnState) {
+  if ((now - lastSelectBtnDebounce) > DEBOUNCE_MS)
+  {
+    if (selectBtnReading != selectBtnState)
+    {
       selectBtnState = selectBtnReading;
-      if (selectBtnState == LOW && navGraph.currentRoute != Route::Settings) {
+      if (selectBtnState == LOW && navGraph.currentRoute != Route::Settings)
+      {
         navGraph.navigateTo(display, Route::Settings);
         pageRefresh();
       }
@@ -98,15 +119,19 @@ void loop()
 
   // --- BACK button (go to Home) ---
   int backBtnReading = digitalRead(BACK_BTN);
-  if (backBtnReading != backBtnLastReading) {
+  if (backBtnReading != backBtnLastReading)
+  {
     lastBackBtnDebounce = now;
   }
   backBtnLastReading = backBtnReading;
 
-  if ((now - lastBackBtnDebounce) > DEBOUNCE_MS) {
-    if (backBtnReading != backBtnState) {
+  if ((now - lastBackBtnDebounce) > DEBOUNCE_MS)
+  {
+    if (backBtnReading != backBtnState)
+    {
       backBtnState = backBtnReading;
-      if (backBtnState == LOW && navGraph.currentRoute != Route::Home) {
+      if (backBtnState == LOW && navGraph.currentRoute != Route::Home)
+      {
         navGraph.navigateTo(display, Route::Home);
         pageRefresh();
       }
@@ -114,9 +139,12 @@ void loop()
   }
 
   // --- Active screen loop ---
-  if (navGraph.currentRoute == Route::Home && homeScreen != nullptr) {
+  if (navGraph.currentRoute == Route::Home && homeScreen != nullptr)
+  {
     homeScreen->loop();
-  } else if (navGraph.currentRoute == Route::Settings && settingsScreen != nullptr) {
+  }
+  else if (navGraph.currentRoute == Route::Settings && settingsScreen != nullptr)
+  {
     settingsScreen->loop();
   }
 }

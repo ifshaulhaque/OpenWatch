@@ -1,5 +1,6 @@
 #include "Settings.hpp"
 #include <Adafruit_SSD1306.h>
+#include "../../Utils/TimeUtils.hpp"
 
 // Draws a 3-sided (top, left, right) border with rounded top corners
 // (x, y) = top-left of bounding box, w = width, h = total height, r = corner radius, t = border thickness
@@ -15,6 +16,26 @@ void drawRoundedTopBorder(Adafruit_GFX &gfx, int16_t x, int16_t y, int16_t w, in
     gfx.fillRect(x, y + h - t, w, t, bgColor);
 }
 
+void Settings::renderTimeDate(const tm& timeinfo) {
+    char timeBuf[13];
+
+    const char* period = (timeinfo.tm_hour >= 12) ? "PM" : "AM";
+    snprintf(
+        timeBuf, 
+        sizeof(timeBuf),
+        "%02d:%02d:%02d %s", 
+        timeinfo.tm_hour, 
+        timeinfo.tm_min,
+        timeinfo.tm_sec,
+        period
+    );
+
+    time.setText(timeBuf)
+      .draw(display);
+
+    display.display();
+};
+
 Settings::Settings(Adafruit_GFX& display) : display(display) {
     display.clearDisplay();
 
@@ -22,17 +43,25 @@ Settings::Settings(Adafruit_GFX& display) : display(display) {
         .setText("18:58:34 PM")
         .draw(display);
 
-    drawRoundedTopBorder(display, 4, 12, 120, 52, 4, 2, SSD1306_WHITE, SSD1306_BLACK);
+    batteryBar.setBounds(108,4)
+      .setPercentage(75)
+      .draw(display);
 
-    bluetooth.setBounds(8, 16, -1, -1)
+    drawRoundedTopBorder(display, 8, 18, 112, 52, 4, 2, SSD1306_WHITE, SSD1306_BLACK);
+
+    bluetooth.setBounds(14, 24, -1, -1)
         .setText("Bluetooth")
         .draw(display);
 
-    bluetooth.setBounds(8, 26, -1, -1)
+    bluetooth.setBounds(14, 36, -1, -1)
         .setText("Wifi")
         .draw(display);
 }
 
 void Settings::loop() {
-    
+    uint32_t now = millis();
+    if (now - lastTickMs >= 1000) {
+        lastTickMs = now;
+        renderTimeDate(TimeUtils::getInstance().timeInfo);
+    }
 }

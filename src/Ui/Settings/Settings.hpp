@@ -16,4 +16,6 @@ class Settings {
 
     private:
         Adafruit_GFX& display;
+        uint32_t lastTickMs = 0;
+        void renderTimeDate(const tm& timeInfo);
 };

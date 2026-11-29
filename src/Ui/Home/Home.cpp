@@ -1,23 +1,7 @@
 #include "Home.hpp"
 #include <tt_lakes_neue_trial_black18.h>
 #include <tt_lakes_neue_trial_black12.h>
-
-void Home::seedInitialTime(int year, int month, int day, int hour, int min, int sec) {
-    setenv("TZ", "IST-5:30", 1);
-    tzset();
-
-    tm t = {};
-    t.tm_year = year - 1900;
-    t.tm_mon  = month - 1;
-    t.tm_mday = day;
-    t.tm_hour = hour;
-    t.tm_min  = min;
-    t.tm_sec  = sec;
-
-    time_t epoch = mktime(&t);
-    timeval tv = { .tv_sec = epoch, .tv_usec = 0 };
-    settimeofday(&tv, nullptr);
-}
+#include "../../Utils/TimeUtils.hpp"
 
 void Home::renderTimeDate(const tm& timeinfo) {
     char hmBuf[8];
@@ -49,8 +33,6 @@ void Home::renderTimeDate(const tm& timeinfo) {
 };
 
 Home::Home(Adafruit_GFX& gfx) : display(gfx) {
-    seedInitialTime(2026, 9, 26, 23, 58, 37);
-
     display.clearDisplay();
 
     am_pm.setBounds(4, 4, -1, -1)
@@ -84,10 +66,6 @@ void Home::loop() {
     uint32_t now = millis();
     if (now - lastTickMs >= 1000) {
         lastTickMs = now;
-
-        tm timeinfo;
-        if (getLocalTime(&timeinfo)) {
-            renderTimeDate(timeinfo);
-        }
+        renderTimeDate(TimeUtils::getInstance().timeInfo);
     }
 }
