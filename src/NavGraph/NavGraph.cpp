@@ -1,6 +1,6 @@
 #include "NavGraph.hpp"
 
 void NavGraph::navigateTo(Adafruit_GFX& gfx, Route route) {
-    gfx.clearDisplay();
+    // gfx.clearDisplay();
     currentRoute = route;
 }
