@@ -3,13 +3,16 @@
 #include<Adafruit_GFX.h>
 #include "CustomTextView.hpp"
 #include "CustomBatterybar.hpp"
+#include "CustomSwitch.hpp"
 
 class Settings {
     public:
         CustomBatteryBar batteryBar;
         CustomTextView time;
         CustomTextView wifi;
+        CustomSwitch wifiSwitch;
         CustomTextView bluetooth;
+        CustomSwitch bluetoothSwitch;
 
         Settings(Adafruit_GFX& display);
         void loop();

@@ -53,8 +53,16 @@ Settings::Settings(Adafruit_GFX& display) : display(display) {
         .setText("Bluetooth")
         .draw(display);
 
-    bluetooth.setBounds(14, 36, -1, -1)
+    bluetoothSwitch.setBounds(90, 24)
+        .setState(false)
+        .draw(display);
+
+    wifi.setBounds(14, 36, -1, -1)
         .setText("Wifi")
+        .draw(display);
+
+    wifiSwitch.setBounds(90, 36)
+        .setState(true)
         .draw(display);
 }
 
