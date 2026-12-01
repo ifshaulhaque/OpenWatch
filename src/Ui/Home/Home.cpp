@@ -8,17 +8,25 @@ void Home::renderTimeDate(const tm& timeinfo) {
     char secBuf[4];
     char dateBuf[12];
 
-    snprintf(hmBuf, sizeof(hmBuf), "%02d:%02d ", timeinfo.tm_hour, timeinfo.tm_min);
+    bool is24 = TimeUtils::getInstance().is24Hour;
+
+    if (is24) {
+        snprintf(hmBuf, sizeof(hmBuf), "%02d:%02d ", timeinfo.tm_hour, timeinfo.tm_min);
+        am_pm.setText("")
+          .draw(display);
+    } else {
+        int hour12 = (timeinfo.tm_hour == 0 || timeinfo.tm_hour == 12) ? 12 : timeinfo.tm_hour % 12;
+        snprintf(hmBuf, sizeof(hmBuf), "%02d:%02d ", hour12, timeinfo.tm_min);
+        const char* period = (timeinfo.tm_hour >= 12) ? "PM" : "AM";
+        am_pm.setText(period)
+          .draw(display);
+    }
+
     snprintf(secBuf, sizeof(secBuf), "%02d", timeinfo.tm_sec);
     snprintf(dateBuf, sizeof(dateBuf), "%02d-%02d-%04d",
              timeinfo.tm_mday,
              timeinfo.tm_mon + 1,
              timeinfo.tm_year + 1900);
-
-    const char* period = (timeinfo.tm_hour >= 12) ? "PM" : "AM";
-
-    am_pm.setText(period)
-      .draw(display);
 
     mTime.setText(hmBuf)
       .draw(display);

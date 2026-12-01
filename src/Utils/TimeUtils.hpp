@@ -7,6 +7,7 @@
 class TimeUtils {
 public:
     tm timeInfo{};
+    bool is24Hour = false;
 
     static TimeUtils& getInstance() {
         static TimeUtils instance;

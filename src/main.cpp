@@ -167,10 +167,15 @@ void loop()
       {
         if (navGraph.currentRoute == Route::Settings && settingsScreen != nullptr)
         {
-          if (settingsScreen->getSelectedOption() == 2) // Memory option selected
+          int8_t sel = settingsScreen->getSelectedOption();
+          if (sel == 3) // Memory option selected
           {
             navGraph.navigateTo(display, Route::Memory);
             pageRefresh();
+          }
+          else
+          {
+            settingsScreen->toggleCurrentOption();
           }
         }
         else if (navGraph.currentRoute == Route::Memory && memoryScreen != nullptr)

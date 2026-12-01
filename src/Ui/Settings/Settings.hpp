@@ -13,10 +13,13 @@ class Settings {
         CustomSwitch wifiSwitch;
         CustomTextView bluetooth;
         CustomSwitch bluetoothSwitch;
+        CustomTextView twentyFourHour;
+        CustomSwitch twentyFourHourSwitch;
         CustomTextView memory;
         CustomTextView about;
 
         void moveDown();
+        void toggleCurrentOption();
         int8_t getSelectedOption() const { return currentSelection; }
         Settings(Adafruit_GFX& display);
         void loop();
@@ -28,5 +31,5 @@ class Settings {
         void renderTimeDate(const tm& timeInfo);
         int8_t currentSelection = 0;
         int8_t topVisibleIndex = 0;
-        int8_t settingOptions = 4;
+        int8_t settingOptions = 5;
 };

@@ -8,19 +8,32 @@ extern void drawRoundedTopBorder(Adafruit_GFX &gfx, int16_t x, int16_t y, int16_
                                   int16_t r, int16_t t, uint16_t fgColor, uint16_t bgColor);
 
 void Memory::renderTimeDate(const tm& timeinfo) {
-    char timeBuf[13];
+    char timeBuf[16];
 
-    const char* period = (timeinfo.tm_hour >= 12) ? "PM" : "AM";
-    int hour12 = (timeinfo.tm_hour == 0 || timeinfo.tm_hour == 12) ? 12 : timeinfo.tm_hour % 12;
-    snprintf(
-        timeBuf,
-        sizeof(timeBuf),
-        "%02d:%02d:%02d %s",
-        hour12,
-        timeinfo.tm_min,
-        timeinfo.tm_sec,
-        period
-    );
+    bool is24 = TimeUtils::getInstance().is24Hour;
+
+    if (is24) {
+        snprintf(
+            timeBuf,
+            sizeof(timeBuf),
+            "%02d:%02d:%02d",
+            timeinfo.tm_hour,
+            timeinfo.tm_min,
+            timeinfo.tm_sec
+        );
+    } else {
+        const char* period = (timeinfo.tm_hour >= 12) ? "PM" : "AM";
+        int hour12 = (timeinfo.tm_hour == 0 || timeinfo.tm_hour == 12) ? 12 : timeinfo.tm_hour % 12;
+        snprintf(
+            timeBuf,
+            sizeof(timeBuf),
+            "%02d:%02d:%02d %s",
+            hour12,
+            timeinfo.tm_min,
+            timeinfo.tm_sec,
+            period
+        );
+    }
 
     time.setText(timeBuf)
       .draw(display);
