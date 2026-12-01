@@ -49,7 +49,7 @@ Settings::Settings(Adafruit_GFX& display) : display(display) {
 
     drawRoundedTopBorder(display, 8, 18, 112, 52, 4, 2, SSD1306_WHITE, SSD1306_BLACK);
 
-    bluetooth.setBounds(14, 24, -1, -1)
+    bluetooth.setBounds(18, 24, -1, -1)
         .setText("Bluetooth")
         .draw(display);
 
@@ -57,13 +57,16 @@ Settings::Settings(Adafruit_GFX& display) : display(display) {
         .setState(false)
         .draw(display);
 
-    wifi.setBounds(14, 36, -1, -1)
+    wifi.setBounds(18, 40, -1, -1)
         .setText("Wifi")
         .draw(display);
 
-    wifiSwitch.setBounds(90, 36)
+    wifiSwitch.setBounds(90, 40)
         .setState(true)
         .draw(display);
+
+    display.drawRoundRect(14, (12 * currentSelection) + 24, 100, 18, 4, SSD1306_WHITE);
+    display.display();
 }
 
 void Settings::loop() {
@@ -72,4 +75,10 @@ void Settings::loop() {
         lastTickMs = now;
         renderTimeDate(TimeUtils::getInstance().timeInfo);
     }
+}
+
+void Settings::moveDown() {
+    currentSelection = currentSelection % settingOptions;
+    display.drawRoundRect(14, (12 * currentSelection) + 24, 100, 12, 4, SSD1306_WHITE);
+    display.display();
 }

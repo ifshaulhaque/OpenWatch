@@ -113,6 +113,8 @@ void loop()
       {
         navGraph.navigateTo(display, Route::Settings);
         pageRefresh();
+      } else if (selectBtnState == LOW && navGraph.currentRoute == Route::Settings) {
+        settingsScreen->moveDown();
       }
     }
   }

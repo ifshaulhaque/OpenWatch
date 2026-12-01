@@ -14,6 +14,7 @@ class Settings {
         CustomTextView bluetooth;
         CustomSwitch bluetoothSwitch;
 
+        void moveDown();
         Settings(Adafruit_GFX& display);
         void loop();
 
@@ -21,4 +22,6 @@ class Settings {
         Adafruit_GFX& display;
         uint32_t lastTickMs = 0;
         void renderTimeDate(const tm& timeInfo);
+        int8_t currentSelection = 0;
+        int8_t settingOptions = 2;
 };
