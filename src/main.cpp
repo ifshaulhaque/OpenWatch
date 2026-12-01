@@ -65,6 +65,8 @@ void setup()
   pinMode(SELECT_BTN, INPUT_PULLUP);
   pinMode(BACK_BTN, INPUT_PULLUP);
 
+  TimeUtils::getInstance().init();
+
   Wire.begin(I2C_SDA, I2C_SCL);
   if (!display.begin(SSD1306_SWITCHCAPVCC, OLED_ADDR))
   {
@@ -88,12 +90,7 @@ void loop()
   if (now - lastTickMs >= 1000)
   {
     lastTickMs = now;
-
-    tm timeinfo;
-    if (getLocalTime(&timeinfo))
-    {
-      TimeUtils::getInstance().loop(timeinfo);
-    }
+    TimeUtils::getInstance().update();
   }
 
   // --- SELECT button (go to Settings) ---
@@ -114,7 +111,9 @@ void loop()
         navGraph.navigateTo(display, Route::Settings);
         pageRefresh();
       } else if (selectBtnState == LOW && navGraph.currentRoute == Route::Settings) {
-        settingsScreen->moveDown();
+        if (settingsScreen != nullptr) {
+          settingsScreen->moveDown();
+        }
       }
     }
   }

@@ -35,6 +35,14 @@ public:
             timeval tv = { .tv_sec = epoch, .tv_usec = 0 };
             settimeofday(&tv, nullptr);
         }
+
+        update();
+    }
+
+    void update() {
+        time_t now;
+        time(&now);
+        localtime_r(&now, &timeInfo);
     }
 
     void loop(const tm& newTm) {

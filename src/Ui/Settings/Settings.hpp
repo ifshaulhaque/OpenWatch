@@ -13,6 +13,7 @@ class Settings {
         CustomSwitch wifiSwitch;
         CustomTextView bluetooth;
         CustomSwitch bluetoothSwitch;
+        CustomTextView memory;
 
         void moveDown();
         Settings(Adafruit_GFX& display);
@@ -23,5 +24,5 @@ class Settings {
         uint32_t lastTickMs = 0;
         void renderTimeDate(const tm& timeInfo);
         int8_t currentSelection = 0;
-        int8_t settingOptions = 2;
+        int8_t settingOptions = 3;
 };
