@@ -14,15 +14,18 @@ class Settings {
         CustomTextView bluetooth;
         CustomSwitch bluetoothSwitch;
         CustomTextView memory;
+        CustomTextView about;
 
         void moveDown();
         Settings(Adafruit_GFX& display);
         void loop();
+        void renderOptions();
 
     private:
         Adafruit_GFX& display;
         uint32_t lastTickMs = 0;
         void renderTimeDate(const tm& timeInfo);
         int8_t currentSelection = 0;
-        int8_t settingOptions = 3;
+        int8_t topVisibleIndex = 0;
+        int8_t settingOptions = 4;
 };

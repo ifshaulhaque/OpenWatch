@@ -47,30 +47,48 @@ Settings::Settings(Adafruit_GFX& display) : display(display) {
       .setPercentage(75)
       .draw(display);
 
-    drawRoundedTopBorder(display, 8, 16, 112, 52, 4, 2, SSD1306_WHITE, SSD1306_BLACK);
+    drawRoundedTopBorder(display, 8, 16, 112, 48, 4, 2, SSD1306_WHITE, SSD1306_BLACK);
 
-    bluetooth.setBounds(18, 25, -1, -1)
-        .setText("Bluetooth")
-        .draw(display);
+    renderOptions();
+}
 
-    bluetoothSwitch.setBounds(94, 25)
-        .setState(false)
-        .draw(display);
+void Settings::renderOptions() {
+    display.fillRect(10, 18, 108, 45, SSD1306_BLACK);
 
-    wifi.setBounds(18, 41, -1, -1)
-        .setText("Wifi")
-        .draw(display);
+    int8_t activeSlot = currentSelection - topVisibleIndex;
+    int16_t boxY = 21 + (activeSlot * 18);
+    display.drawRoundRect(12, boxY, 98, 16, 3, SSD1306_WHITE);
 
-    wifiSwitch.setBounds(94, 41)
-        .setState(true)
-        .draw(display);
+    for (int8_t i = 0; i < 2; i++) {
+        int8_t optionIdx = topVisibleIndex + i;
+        if (optionIdx >= settingOptions) break;
 
-    memory.setBounds(18, 57, -1, -1)
-        .setText("Memory")
-        .draw(display);
+        int16_t slotBoxY = 21 + (i * 18);
+        int16_t itemY = slotBoxY + 4;
 
-    int16_t boxY = (16 * currentSelection) + 21;
-    display.drawRoundRect(14, boxY, 100, 16, 4, SSD1306_WHITE);
+        switch (optionIdx) {
+            case 0:
+                bluetooth.setBounds(18, itemY, -1, -1).setText("Bluetooth").draw(display);
+                bluetoothSwitch.setBounds(86, itemY).setState(false).draw(display);
+                break;
+            case 1:
+                wifi.setBounds(18, itemY, -1, -1).setText("Wifi").draw(display);
+                wifiSwitch.setBounds(86, itemY).setState(true).draw(display);
+                break;
+            case 2:
+                memory.setBounds(18, itemY, -1, -1).setText("Memory").draw(display);
+                break;
+            case 3:
+                about.setBounds(18, itemY, -1, -1).setText("About").draw(display);
+                break;
+        }
+    }
+
+    display.drawFastVLine(114, 21, 34, SSD1306_WHITE);
+    int16_t maxThumbTravel = 34 - 12;
+    int16_t thumbY = 21 + (topVisibleIndex * maxThumbTravel / (settingOptions - 2));
+    display.fillRect(113, thumbY, 3, 12, SSD1306_WHITE);
+
     display.display();
 }
 
@@ -83,12 +101,15 @@ void Settings::loop() {
 }
 
 void Settings::moveDown() {
-    int16_t oldY = (16 * currentSelection) + 21;
-    display.drawRoundRect(14, oldY, 100, 16, 4, SSD1306_BLACK);
-
     currentSelection = (currentSelection + 1) % settingOptions;
 
-    int16_t newY = (16 * currentSelection) + 21;
-    display.drawRoundRect(14, newY, 100, 16, 4, SSD1306_WHITE);
-    display.display();
+    if (currentSelection == 0) {
+        topVisibleIndex = 0;
+    } else if (currentSelection >= topVisibleIndex + 2) {
+        topVisibleIndex = currentSelection - 1;
+    } else if (currentSelection < topVisibleIndex) {
+        topVisibleIndex = currentSelection;
+    }
+
+    renderOptions();
 }
