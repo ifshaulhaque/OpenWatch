@@ -5,6 +5,7 @@
 #include "./NavGraph/NavGraph.hpp"
 #include "./Ui/Home/Home.hpp"
 #include "./Ui/Settings/Settings.hpp"
+#include "./Ui/Memory/Memory.hpp"
 #include "./Utils/TimeUtils.hpp"
 
 constexpr int SCREEN_WIDTH = 128;
@@ -18,6 +19,7 @@ constexpr int I2C_SCL = 5;
 
 constexpr int SELECT_BTN = 1;
 constexpr int BACK_BTN = 0;
+constexpr int CENTER_BTN = 2;
 
 uint32_t lastTickMs = 0;
 
@@ -31,11 +33,16 @@ int backBtnState = HIGH;
 int backBtnLastReading = HIGH;
 unsigned long lastBackBtnDebounce = 0;
 
+int centerBtnState = HIGH;
+int centerBtnLastReading = HIGH;
+unsigned long lastCenterBtnDebounce = 0;
+
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 
 NavGraph navGraph;
 Home *homeScreen = nullptr;
 Settings *settingsScreen = nullptr;
+Memory *memoryScreen = nullptr;
 
 void pageRefresh()
 {
@@ -43,6 +50,9 @@ void pageRefresh()
   {
     delete settingsScreen;
     settingsScreen = nullptr;
+
+    delete memoryScreen;
+    memoryScreen = nullptr;
 
     delete homeScreen;
     homeScreen = new Home(display);
@@ -52,8 +62,22 @@ void pageRefresh()
     delete homeScreen;
     homeScreen = nullptr;
 
+    delete memoryScreen;
+    memoryScreen = nullptr;
+
     delete settingsScreen;
     settingsScreen = new Settings(display);
+  }
+  else if (navGraph.currentRoute == Route::Memory)
+  {
+    delete homeScreen;
+    homeScreen = nullptr;
+
+    delete settingsScreen;
+    settingsScreen = nullptr;
+
+    delete memoryScreen;
+    memoryScreen = new Memory(display);
   }
 
   display.display();
@@ -64,6 +88,7 @@ void setup()
   Serial.begin(115200);
   pinMode(SELECT_BTN, INPUT_PULLUP);
   pinMode(BACK_BTN, INPUT_PULLUP);
+  pinMode(CENTER_BTN, INPUT_PULLUP);
 
   TimeUtils::getInstance().init();
 
@@ -93,7 +118,7 @@ void loop()
     TimeUtils::getInstance().update();
   }
 
-  // --- SELECT button (go to Settings) ---
+  // --- SELECT button ---
   int selectBtnReading = digitalRead(SELECT_BTN);
   if (selectBtnReading != selectBtnLastReading)
   {
@@ -106,19 +131,57 @@ void loop()
     if (selectBtnReading != selectBtnState)
     {
       selectBtnState = selectBtnReading;
-      if (selectBtnState == LOW && navGraph.currentRoute != Route::Settings)
+      if (selectBtnState == LOW)
       {
-        navGraph.navigateTo(display, Route::Settings);
-        pageRefresh();
-      } else if (selectBtnState == LOW && navGraph.currentRoute == Route::Settings) {
-        if (settingsScreen != nullptr) {
+        if (navGraph.currentRoute == Route::Home)
+        {
+          navGraph.navigateTo(display, Route::Settings);
+          pageRefresh();
+        }
+        else if (navGraph.currentRoute == Route::Settings && settingsScreen != nullptr)
+        {
           settingsScreen->moveDown();
+        }
+        else if (navGraph.currentRoute == Route::Memory && memoryScreen != nullptr)
+        {
+          memoryScreen->scrollDown();
         }
       }
     }
   }
 
-  // --- BACK button (go to Home) ---
+  // --- CENTER button (pin 2) ---
+  int centerBtnReading = digitalRead(CENTER_BTN);
+  if (centerBtnReading != centerBtnLastReading)
+  {
+    lastCenterBtnDebounce = now;
+  }
+  centerBtnLastReading = centerBtnReading;
+
+  if ((now - lastCenterBtnDebounce) > DEBOUNCE_MS)
+  {
+    if (centerBtnReading != centerBtnState)
+    {
+      centerBtnState = centerBtnReading;
+      if (centerBtnState == LOW)
+      {
+        if (navGraph.currentRoute == Route::Settings && settingsScreen != nullptr)
+        {
+          if (settingsScreen->getSelectedOption() == 2) // Memory option selected
+          {
+            navGraph.navigateTo(display, Route::Memory);
+            pageRefresh();
+          }
+        }
+        else if (navGraph.currentRoute == Route::Memory && memoryScreen != nullptr)
+        {
+          memoryScreen->scrollDown();
+        }
+      }
+    }
+  }
+
+  // --- BACK button (hierarchical back: Memory -> Settings -> Home) ---
   int backBtnReading = digitalRead(BACK_BTN);
   if (backBtnReading != backBtnLastReading)
   {
@@ -131,10 +194,18 @@ void loop()
     if (backBtnReading != backBtnState)
     {
       backBtnState = backBtnReading;
-      if (backBtnState == LOW && navGraph.currentRoute != Route::Home)
+      if (backBtnState == LOW)
       {
-        navGraph.navigateTo(display, Route::Home);
-        pageRefresh();
+        if (navGraph.currentRoute == Route::Memory)
+        {
+          navGraph.navigateTo(display, Route::Settings);
+          pageRefresh();
+        }
+        else if (navGraph.currentRoute == Route::Settings)
+        {
+          navGraph.navigateTo(display, Route::Home);
+          pageRefresh();
+        }
       }
     }
   }
@@ -147,5 +218,9 @@ void loop()
   else if (navGraph.currentRoute == Route::Settings && settingsScreen != nullptr)
   {
     settingsScreen->loop();
+  }
+  else if (navGraph.currentRoute == Route::Memory && memoryScreen != nullptr)
+  {
+    memoryScreen->loop();
   }
 }

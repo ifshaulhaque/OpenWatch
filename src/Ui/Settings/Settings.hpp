@@ -17,6 +17,7 @@ class Settings {
         CustomTextView about;
 
         void moveDown();
+        int8_t getSelectedOption() const { return currentSelection; }
         Settings(Adafruit_GFX& display);
         void loop();
         void renderOptions();

@@ -2,5 +2,6 @@
 
 enum class Route {
     Home,
-    Settings
+    Settings,
+    Memory
 };
